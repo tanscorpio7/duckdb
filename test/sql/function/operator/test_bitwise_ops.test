@@ -49,6 +49,37 @@ statement error
 SELECT 1::BIGINT << -1::BIGINT, 1::BIGINT >> -1::BIGINT, 1::BIGINT << 1000::BIGINT, 1::BIGINT >> 1000::BIGINT
 ----
 
+# negative right shifts throw an error
+foreach type TINYINT SMALLINT INTEGER BIGINT HUGEINT UTINYINT USMALLINT UINTEGER UBIGINT
+
+statement error
+SELECT 8::${type} >> -1
+----
+Cannot right-shift by negative number -1
+
+endloop
+
+foreach type TINYINT SMALLINT INTEGER BIGINT HUGEINT
+
+statement error
+SELECT -8::${type} >> -1::${type}
+----
+Cannot right-shift by negative number -1
+
+endloop
+
+# non-constant negative shift count
+statement error
+SELECT v >> s FROM (VALUES (8, -1), (8, 1), (16, -2)) t(v, s)
+----
+Cannot right-shift by negative number -1
+
+# shifts at or above the bit width still return 0
+query III
+SELECT 8 >> 1, 8::TINYINT >> 8::TINYINT, 8::BIGINT >> 1000
+----
+4	0	0
+
 # test invalid bitwise ops
 statement error
 SELECT 'hello' << 3

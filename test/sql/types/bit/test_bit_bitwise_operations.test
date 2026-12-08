@@ -149,6 +149,16 @@ SELECT '101'::BIT >> 0
 ----
 101
 
+statement error
+SELECT '010101'::BIT >> -2
+----
+Out of Range Error: Cannot right-shift by negative number -2
+
+statement error
+SELECT b >> s FROM bits, (VALUES (1), (-1)) t(s)
+----
+Out of Range Error: Cannot right-shift by negative number -1
+
 query I 
 SELECT b >> 5 FROM bits
 ----
